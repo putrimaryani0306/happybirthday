@@ -1,0 +1,1570 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kartu Ulang Tahun Interaktif</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Fonts: Fredoka & Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-cream: #fffaf2;
+            --bg-peach: #ffe8d6;
+            --bg-sky: #dff3fc;
+            --ink-main: #3f312d;
+            --ink-soft: #78635d;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: radial-gradient(circle at top left, var(--bg-peach), var(--bg-cream) 48%, var(--bg-sky) 100%);
+            color: var(--ink-main);
+            min-height: 100dvh;
+            overflow-x: hidden;
+            margin: 0;
+        }
+
+        .font-display {
+            font-family: 'Fredoka', sans-serif;
+        }
+
+        @keyframes giftWiggle {
+            0%, 100% { transform: rotate(0deg) scale(1); }
+            15% { transform: rotate(-4deg) scale(1.02); }
+            30% { transform: rotate(4deg) scale(1.02); }
+            45% { transform: rotate(-2.5deg) scale(1.01); }
+            60% { transform: rotate(2.5deg) scale(1.01); }
+            75% { transform: rotate(0deg) scale(1); }
+        }
+
+        .gift-wiggle {
+            animation: giftWiggle 2.4s ease-in-out infinite;
+            transform-origin: center 75%;
+        }
+
+        @keyframes spinSlow {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        .spin-vinyl {
+            animation: spinSlow 4.5s linear infinite;
+        }
+
+        @keyframes balloonFloat {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-6px); }
+        }
+
+        .balloon-float {
+            animation: balloonFloat 2.8s ease-in-out infinite;
+        }
+
+        @keyframes fallHeart {
+            0% {
+                transform: translateY(-10vh) translateX(0) rotate(0deg) scale(0.85);
+                opacity: 0.95;
+            }
+            100% {
+                transform: translateY(105vh) translateX(var(--drift, 24px)) rotate(var(--spin, 45deg)) scale(1.1);
+                opacity: 0;
+            }
+        }
+
+        .heart-particle {
+            position: fixed;
+            top: -40px;
+            pointer-events: none;
+            z-index: 60;
+            animation: fallHeart var(--dur, 3.2s) linear forwards;
+        }
+
+        .flip-scene {
+            perspective: 900px;
+        }
+
+        .flip-inner {
+            position: relative;
+            width: 100%;
+            aspect-ratio: 1 / 1.15;
+            transform-style: preserve-3d;
+            transition: transform 0.6s cubic-bezier(0.34, 1.35, 0.64, 1);
+            cursor: pointer;
+        }
+
+        .flip-inner.is-flipped {
+            transform: rotateY(180deg);
+        }
+
+        .flip-face {
+            position: absolute;
+            inset: 0;
+            backface-visibility: hidden;
+            -webkit-backface-visibility: hidden;
+            border-radius: 0.95rem;
+        }
+
+        .flip-back {
+            transform: rotateY(180deg);
+        }
+
+        .storybook-card {
+            background: rgba(255, 255, 255, 0.92);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(244, 213, 193, 0.9);
+            box-shadow: 0 20px 50px -15px rgba(92, 64, 56, 0.14);
+            border-radius: 1.75rem;
+        }
+
+        .page-enter {
+            animation: pageFadeIn 0.32s ease-out;
+        }
+
+        @keyframes pageFadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(8px) scale(0.99);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+
+        @keyframes flashPulse {
+            0% { opacity: 0; }
+            25% { opacity: 0.92; }
+            100% { opacity: 0; }
+        }
+
+        .flash-anim {
+            animation: flashPulse 0.45s ease-out forwards;
+        }
+
+        @keyframes coupleSway {
+            0%, 100% { transform: translateY(0px) rotate(0deg); }
+            50% { transform: translateY(-4px) rotate(1.2deg); }
+        }
+
+        .couple-sway {
+            animation: coupleSway 2.6s ease-in-out infinite;
+            transform-origin: center bottom;
+        }
+
+        @keyframes fireworkBurst {
+            0% { transform: scale(0.55); opacity: 0.95; }
+            60% { transform: scale(1.12); opacity: 1; }
+            100% { transform: scale(1.25); opacity: 0.72; }
+        }
+
+        .firework-burst {
+            animation: fireworkBurst 1.6s ease-out infinite;
+            transform-box: fill-box;
+            transform-origin: center;
+        }
+    </style>
+</head>
+<body class="flex flex-col min-h-dvh justify-between selection:bg-rose-200">
+
+    <!-- Top Bar -->
+    <header class="w-full max-w-2xl mx-auto px-4 pt-3 pb-1 flex items-center justify-between gap-2 z-30">
+        <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/90 border border-[#f2d8c6] shadow-sm text-xs font-semibold text-[#5b4640]">
+            <span class="w-2 h-2 rounded-full bg-[#f26d7d]"></span>
+            <span id="pageCounterLabel">Halaman 1 / 12</span>
+        </div>
+
+        <button id="openEditModalBtn" type="button"
+            class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-[#3f312d] hover:bg-[#57443f] text-white text-xs font-semibold shadow-sm active:scale-95 transition">
+            <span>✏️</span>
+            <span>Edit Kartu</span>
+        </button>
+    </header>
+
+    <!-- Slide-by-Slide Storybook Stage -->
+    <main class="flex-1 flex items-center justify-center px-3 sm:px-6 py-2">
+        <div class="w-full max-w-2xl storybook-card p-4 sm:p-6">
+            <div id="stageContainer" class="page-enter"></div>
+
+            <!-- Navigation -->
+            <div class="mt-5 pt-4 border-t border-[#f3e1d5] flex items-center justify-between gap-2">
+                <button id="prevPageBtn" type="button"
+                    class="px-4 py-2 rounded-xl bg-[#fff3ea] hover:bg-[#ffe5d2] text-[#4e3b36] font-semibold text-xs sm:text-sm border border-[#efd2be] disabled:opacity-35 disabled:pointer-events-none active:scale-95 transition">
+                    ← Prev
+                </button>
+
+                <div id="pageDots" class="flex items-center justify-center gap-1.5 flex-wrap max-w-[62%]"></div>
+
+                <button id="nextPageBtn" type="button"
+                    class="px-4 py-2 rounded-xl bg-[#f26d7d] hover:bg-[#e35b6c] text-white font-semibold text-xs sm:text-sm shadow-sm disabled:opacity-35 disabled:pointer-events-none active:scale-95 transition">
+                    Next →
+                </button>
+            </div>
+        </div>
+    </main>
+
+    <!-- Bottom Controls: Golden Hour Music Player & Heart Rain -->
+    <footer class="w-full max-w-2xl mx-auto px-4 pb-3 pt-1 flex items-center justify-between gap-2 z-30">
+        <div class="flex items-center gap-2.5 bg-white/95 backdrop-blur border border-[#f2d8c6] rounded-2xl px-3 py-2 shadow-md">
+            <button id="toggleMusicBtn" type="button" aria-label="Play atau Pause Musik"
+                class="w-9 h-9 rounded-full bg-gradient-to-br from-[#f26d7d] to-[#f9a875] text-white flex items-center justify-center shadow-sm active:scale-95 transition shrink-0">
+                <span id="musicBtnIcon" class="text-sm leading-none">▶</span>
+            </button>
+
+            <div class="w-7 h-7 rounded-full bg-slate-800 border-2 border-amber-200 flex items-center justify-center shrink-0">
+                <span id="vinylDisc" class="text-[11px] text-amber-200">♪</span>
+            </div>
+
+            <div class="min-w-0">
+                <p class="text-[11px] font-bold text-[#3f312d] truncate leading-tight">Until I Found You — Stephen Sanchez</p>
+                <div class="flex items-center gap-2">
+                    <span id="musicStatusText" class="text-[10px] text-[#846e68]">Siap diputar</span>
+                    <a id="musicExternalLink" href="https://open.spotify.com/search/until%20i%20found%20you%20stephen%20sanchez" target="_blank" rel="noopener noreferrer"
+                        class="text-[10px] font-semibold text-[#3b82a6] underline">Link Lagu</a>
+                </div>
+            </div>
+            <audio id="bgAudio" loop preload="metadata"></audio>
+        </div>
+
+        <button id="heartRainBtn" type="button"
+            class="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-2xl bg-gradient-to-r from-[#ff758c] to-[#ff7eb3] hover:brightness-105 text-white font-semibold text-xs shadow-md active:scale-95 transition shrink-0">
+            <span>💖</span>
+            <span class="hidden sm:inline">Hujan Hati</span>
+        </button>
+    </footer>
+
+    <!-- Edit Kartu Modal -->
+    <div id="editModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/45 backdrop-blur-xs p-4">
+        <div class="bg-white rounded-3xl max-w-lg w-full max-h-[88dvh] overflow-y-auto p-5 sm:p-6 shadow-2xl border border-[#f2d8c6]">
+            <div class="flex items-center justify-between pb-3 border-b border-slate-100">
+                <h3 class="font-display text-lg font-bold text-[#3f312d]">Edit Kartu Ucapan</h3>
+                <button id="closeEditModalBtn" type="button" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold">✕</button>
+            </div>
+
+            <div class="mt-4 space-y-3.5 text-xs sm:text-sm">
+                <div>
+                    <label class="block font-semibold text-slate-700 mb-1">Judul Ucapan</label>
+                    <input id="inputTitle" type="text" class="w-full px-3 py-2 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-rose-300">
+                </div>
+
+                <div>
+                    <label class="block font-semibold text-slate-700 mb-1">Pesan Utama & Kebahagiaan Ketemu Dia</label>
+                    <textarea id="inputMessage" rows="3" class="w-full px-3 py-2 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-rose-300"></textarea>
+                </div>
+
+                <div>
+                    <label class="block font-semibold text-slate-700 mb-1">Kata-Kata Penyemangat</label>
+                    <textarea id="inputEncouragement" rows="2" class="w-full px-3 py-2 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-rose-300"></textarea>
+                </div>
+
+                <div>
+                    <label class="block font-semibold text-slate-700 mb-1">Pesan Rahasia</label>
+                    <textarea id="inputSecret" rows="2" class="w-full px-3 py-2 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-rose-300"></textarea>
+                </div>
+
+                <div>
+                    <label class="block font-semibold text-slate-700 mb-1">Kata Penutup Halaman Terakhir (Sakura & Gunung Fuji)</label>
+                    <textarea id="inputEndingWords" rows="2" class="w-full px-3 py-2 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-rose-300"></textarea>
+                </div>
+
+                <div>
+                    <label class="block font-semibold text-slate-700 mb-1">Upload File Audio Lokal (Until I Found You - MP3)</label>
+                    <input id="inputAudioFile" type="file" accept="audio/*" class="w-full text-xs text-slate-600 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:bg-rose-50 file:text-rose-700 file:font-semibold hover:file:bg-rose-100">
+                </div>
+
+                <div>
+                    <label class="block font-semibold text-slate-700 mb-1">Link Lagu (Spotify / YouTube)</label>
+                    <input id="inputMusicLink" type="url" placeholder="https://..." class="w-full px-3 py-2 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-rose-300">
+                </div>
+
+                <div class="pt-2 border-t border-slate-100">
+                    <p class="font-semibold text-slate-700 mb-2">Galeri 6 Polaroid (Foto & Caption)</p>
+                    <div id="polaroidEditList" class="space-y-2.5"></div>
+                </div>
+            </div>
+
+            <div class="mt-5 pt-3 border-t border-slate-100 flex items-center justify-between gap-2">
+                <button id="resetDefaultBtn" type="button" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold">
+                    Reset Default
+                </button>
+                <button id="saveEditModalBtn" type="button" class="px-5 py-2 rounded-xl bg-[#f26d7d] hover:bg-[#e35b6c] text-white text-xs sm:text-sm font-semibold shadow-sm">
+                    Simpan Perubahan
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        (function() {
+            const STORAGE_KEY = "bday_storybook_12p_v1";
+            const TOTAL_PAGES = 12;
+            const POLAROID_COUNT = 6;
+
+            const defaultState = {
+                title: "Happy Birthday, Sayang!",
+                message: "Selamat ulang tahun! Aku bener-bener ngerasa sebahagia itu bisa ketemu sama kamu dan jalan sejauh ini. Dari pertemuan pertama sampai sekarang, kehadiranmu selalu bikin hariku lebih hangat, ceria, dan penuh warna.",
+                encouragement: "Tetap semangat ngejar semua mimpi dan langkah besarmu ya! Aku selalu bangga sama usahamu dan bakal terus dukung kamu dari jauh maupun dekat.",
+                secret: "Makasih sudah jadi rumah paling nyaman buat ceritaku. Apa pun yang terjadi ke depan, aku selalu ada buat nyemangatin kamu!",
+                ldrText: "Sekarang aku masih di Indo, dan besok-besok kita bakal menjalani LDR 3 tahun — kamu di Yamagata dan aku di Mie Ken. Jauh bukan berarti berhenti saling jaga; setiap hari makin dekat ke hari kita ketemu lagi!",
+                endingWords: "Di bawah bunga sakura, menatap Gunung Fuji, dan bergandengan tangan di bawah kembang api: semoga langkah kita selalu penuh cinta, tawa, dan harapan yang terwujud. Happy birthday, cintaku!",
+                musicLink: "https://open.spotify.com/search/until%20i%20found%20you%20stephen%20sanchez",
+                polaroids: [
+                    { img: "https://placehold.co/320x320/ffe8d6/3f312d?text=Foto+1", caption: "Pertama kali ketemu saat pidato & kamu jadi MC memanggil Putri Maryani 🎤✨" },
+                    { img: "https://placehold.co/320x320/dff3fc/3f312d?text=Foto+2", caption: "Seru-seruan ber-4 di cafe favorit ☕🤍" },
+                    { img: "https://placehold.co/320x320/fff0e3/3f312d?text=Foto+3", caption: "Makan berdua di Geprek Mantul yang bikin kangen 🍗🔥" },
+                    { img: "https://placehold.co/320x320/e7f6fd/3f312d?text=Foto+4", caption: "Nonton film, photo box cekrek, dan makan di Solaria 📸🍽️" },
+                    { img: "https://placehold.co/320x320/dcfce7/3f312d?text=Foto+5", caption: "Main ke Boyolali Cheese Park yang sejuk dan seru 🧀🌿" },
+                    { img: "https://placehold.co/320x320/fce7f3/3f312d?text=Foto+6", caption: "Bunga, cokelat, es krim & keliling Borobudur–Magelang naik motor 💐🛵" }
+                ]
+            };
+
+            let state = loadState();
+            let currentPage = 0;
+
+            // Scene interaction flags
+            let secretOpened = false;
+            let ldrAnimated = false;
+            let classSpeechCount = 0;
+            let cafeToast = false;
+            let geprekMantul = false;
+            let dateSpot = "bioskop";
+            let dateFlash = false;
+            let cheeseFlash = false;
+            let bmTimeOfDay = "pagi";
+            let bmTreatLabel = "Klik motor atau hadiah di atas!";
+            let bmBikeOffset = 0;
+            let flippedCards = [false, false, false, false, false, false];
+            let candleLit = true;
+            let wishGranted = false;
+            let poppedBalloons = [false, false, false, false];
+            let claimedCoupons = [false, false, false];
+            let finaleFireworksCount = 1;
+
+            function loadState() {
+                try {
+                    const raw = localStorage.getItem(STORAGE_KEY);
+                    if (!raw) return cloneDefault();
+                    const parsed = JSON.parse(raw);
+                    const base = cloneDefault();
+                    const loadedPols = Array.isArray(parsed.polaroids) ? parsed.polaroids.slice(0, POLAROID_COUNT) : [];
+                    while (loadedPols.length < POLAROID_COUNT) {
+                        loadedPols.push(base.polaroids[loadedPols.length]);
+                    }
+                    return {
+                        ...base,
+                        ...parsed,
+                        polaroids: loadedPols
+                    };
+                } catch (err) {
+                    return cloneDefault();
+                }
+            }
+
+            function cloneDefault() {
+                return JSON.parse(JSON.stringify(defaultState));
+            }
+
+            function persistState() {
+                try {
+                    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+                } catch (err) {
+                    // Ignore storage limit errors on large uploaded images
+                }
+            }
+
+            function spawnHearts(count = 16, symbols = ["💖", "✨", "💕", "🌸"]) {
+                for (let i = 0; i < count; i++) {
+                    const el = document.createElement("div");
+                    el.className = "heart-particle select-none";
+                    el.textContent = symbols[i % symbols.length];
+                    el.style.left = Math.random() * 96 + "vw";
+                    el.style.fontSize = (16 + Math.random() * 14) + "px";
+                    el.style.setProperty("--drift", ((Math.random() - 0.5) * 90) + "px");
+                    el.style.setProperty("--spin", ((Math.random() - 0.5) * 120) + "deg");
+                    el.style.setProperty("--dur", (2.3 + Math.random() * 1.6) + "s");
+                    document.body.appendChild(el);
+                    el.addEventListener("animationend", () => el.remove(), { once: true });
+                }
+            }
+
+            function goToPage(index) {
+                currentPage = Math.max(0, Math.min(TOTAL_PAGES - 1, index));
+                renderPage();
+                updateNavUI();
+            }
+
+            function updateNavUI() {
+                document.getElementById("pageCounterLabel").textContent = `Halaman ${currentPage + 1} / ${TOTAL_PAGES}`;
+                document.getElementById("prevPageBtn").disabled = currentPage === 0;
+                document.getElementById("nextPageBtn").disabled = currentPage === TOTAL_PAGES - 1;
+
+                const dotsEl = document.getElementById("pageDots");
+                dotsEl.innerHTML = "";
+                for (let i = 0; i < TOTAL_PAGES; i++) {
+                    const dot = document.createElement("button");
+                    dot.type = "button";
+                    dot.ariaLabel = `Ke halaman ${i + 1}`;
+                    dot.className = i === currentPage
+                        ? "w-5 h-2 rounded-full bg-[#f26d7d] transition-all"
+                        : "w-2 h-2 rounded-full bg-[#e5cbb9] hover:bg-[#d5b29b] transition-all";
+                    dot.addEventListener("click", () => goToPage(i));
+                    dotsEl.appendChild(dot);
+                }
+            }
+
+            function renderPage() {
+                const container = document.getElementById("stageContainer");
+                container.classList.remove("page-enter");
+                void container.offsetWidth;
+                container.classList.add("page-enter");
+
+                switch (currentPage) {
+                    case 0:
+                        container.innerHTML = page1GiftIntro();
+                        bindPage1();
+                        break;
+                    case 1:
+                        container.innerHTML = page2MainAndEncouragement();
+                        bindPage2();
+                        break;
+                    case 2:
+                        container.innerHTML = page3LdrJapan();
+                        bindPage3();
+                        break;
+                    case 3:
+                        container.innerHTML = page4Classroom();
+                        bindPage4();
+                        break;
+                    case 4:
+                        container.innerHTML = page5CafeFour();
+                        bindPage5();
+                        break;
+                    case 5:
+                        container.innerHTML = page6GeprekMantul();
+                        bindPage6();
+                        break;
+                    case 6:
+                        container.innerHTML = page7MoviePhotoboxSolaria();
+                        bindPage7();
+                        break;
+                    case 7:
+                        container.innerHTML = page8CheesePark();
+                        bindPage8();
+                        break;
+                    case 8:
+                        container.innerHTML = page9BorobudurMagelang();
+                        bindPage9();
+                        break;
+                    case 9:
+                        container.innerHTML = page10PolaroidsSix();
+                        bindPage10();
+                        break;
+                    case 10:
+                        container.innerHTML = page11CakeBalloonsCoupons();
+                        bindPage11();
+                        break;
+                    case 11:
+                        container.innerHTML = page12SakuraFujiFinale();
+                        bindPage12();
+                        break;
+                }
+            }
+
+            // Page 1: Opening Gift Box
+            function page1GiftIntro() {
+                return `
+                    <div class="text-center py-3 sm:py-5 flex flex-col items-center">
+                        <span class="px-3 py-1 rounded-full bg-[#ffe8d6] text-[#8a533c] text-xs font-semibold mb-3">
+                            🎁 Kejutan Spesial Untukmu
+                        </span>
+                        <h1 class="font-display text-2xl sm:text-3xl font-bold text-[#3f312d]">
+                            Ada Kado Manis Menantimu!
+                        </h1>
+                        <p class="mt-1.5 text-xs sm:text-sm text-[#78635d] max-w-md">
+                            Ketuk kotak kado vektor di bawah ini untuk membuka cerita & ucapan ulang tahun.
+                        </p>
+
+                        <button id="openGiftBtn" type="button" class="mt-5 gift-wiggle focus:outline-none" aria-label="Buka kado">
+                            <svg viewBox="0 0 220 210" class="w-44 h-44 sm:w-52 sm:h-52 mx-auto drop-shadow-md">
+                                <ellipse cx="110" cy="190" rx="66" ry="10" fill="#e6cbb8" opacity="0.7" />
+                                <text x="26" y="54" font-size="18">✨</text>
+                                <text x="172" y="48" font-size="18">💖</text>
+                                <text x="182" y="138" font-size="15">⭐</text>
+                                <path d="M110 68 C90 42 62 46 68 64 C72 74 96 72 110 68 Z" fill="#f26d7d" />
+                                <path d="M110 68 C130 42 158 46 152 64 C148 74 124 72 110 68 Z" fill="#f26d7d" />
+                                <circle cx="110" cy="68" r="9" fill="#e15365" />
+                                <rect x="44" y="68" width="132" height="28" rx="8" fill="#ff9ebb" stroke="#e56b8c" stroke-width="2.5" />
+                                <rect x="100" y="68" width="20" height="28" fill="#ffe66d" />
+                                <rect x="52" y="96" width="116" height="86" rx="10" fill="#ffd6a5" stroke="#e3a869" stroke-width="2.5" />
+                                <rect x="100" y="96" width="20" height="86" fill="#ffe66d" />
+                                <rect x="52" y="128" width="116" height="14" fill="#ffe66d" opacity="0.75" />
+                                <circle cx="82" cy="158" r="3" fill="#3f312d" />
+                                <circle cx="138" cy="158" r="3" fill="#3f312d" />
+                                <path d="M104 162 Q110 168 116 162" fill="none" stroke="#3f312d" stroke-width="2.2" stroke-linecap="round" />
+                            </svg>
+                        </button>
+
+                        <button id="startStoryBtn" type="button"
+                            class="mt-3 px-5 py-2.5 rounded-2xl bg-[#f26d7d] hover:bg-[#e35b6c] text-white font-semibold text-xs sm:text-sm shadow-sm active:scale-95 transition">
+                            Buka Kado & Mulai Cerita 🎉
+                        </button>
+                    </div>
+                `;
+            }
+
+            function bindPage1() {
+                const openAction = () => {
+                    spawnHearts(22, ["🎉", "💖", "✨", "⭐", "🎁"]);
+                    setTimeout(() => goToPage(1), 320);
+                };
+                document.getElementById("openGiftBtn").addEventListener("click", openAction);
+                document.getElementById("startStoryBtn").addEventListener("click", openAction);
+            }
+
+            // Page 2: Main Message, Encouragement & Secret Message
+            function page2MainAndEncouragement() {
+                return `
+                    <div class="space-y-4">
+                        <div class="text-center bg-gradient-to-r from-[#fff1e6] via-[#fffaf2] to-[#e6f5fc] rounded-2xl p-4 border border-[#f2d8c6]">
+                            <span class="text-xs font-semibold text-[#d95d6e] uppercase tracking-wider">🎂 Hari Spesialmu</span>
+                            <h2 class="font-display text-2xl sm:text-3xl font-bold text-[#3f312d] mt-1">${escapeHtml(state.title)}</h2>
+                        </div>
+
+                        <div class="bg-[#fffcf7] rounded-2xl p-4 border border-[#f3e1d5] space-y-2">
+                            <p class="text-xs font-bold text-[#9c5a44]">💌 Dari Aku Untukmu</p>
+                            <p class="text-xs sm:text-sm text-[#4a3934] leading-relaxed">${escapeHtml(state.message)}</p>
+                        </div>
+
+                        <div class="bg-[#eef8fd] rounded-2xl p-4 border border-[#cde8f7] space-y-1.5">
+                            <p class="text-xs font-bold text-[#2b6c8e]">🌟 Kata-Kata Penyemangat</p>
+                            <p class="text-xs sm:text-sm text-[#354c58] leading-relaxed">${escapeHtml(state.encouragement)}</p>
+                        </div>
+
+                        <div class="flex flex-col items-center pt-1">
+                            <button id="toggleSecretBtn" type="button"
+                                class="px-4 py-2 rounded-xl bg-[#ffe5d4] hover:bg-[#ffd5ba] text-[#6d3d29] font-semibold text-xs sm:text-sm border border-[#f2be9d] active:scale-95 transition">
+                                ${secretOpened ? "Tutup Pesan Rahasia 🔒" : "Buka Pesan Rahasia 💌"}
+                            </button>
+
+                            ${secretOpened ? `
+                                <div class="mt-3 w-full bg-[#fff5f7] border border-[#f9c6d0] rounded-2xl p-3.5 text-center page-enter">
+                                    <p class="text-xs sm:text-sm text-[#6b3642] font-medium leading-relaxed">
+                                        "${escapeHtml(state.secret)}"
+                                    </p>
+                                </div>
+                            ` : ""}
+                        </div>
+                    </div>
+                `;
+            }
+
+            function bindPage2() {
+                document.getElementById("toggleSecretBtn").addEventListener("click", () => {
+                    secretOpened = !secretOpened;
+                    if (secretOpened) spawnHearts(10, ["💌", "💖", "✨"]);
+                    renderPage();
+                });
+            }
+
+            // Page 3: LDR 3 Years (Indonesia -> Yamagata & Mie Ken)
+            function page3LdrJapan() {
+                return `
+                    <div class="space-y-3">
+                        <div class="text-center">
+                            <span class="text-[11px] font-bold uppercase tracking-wider text-[#3b82a6]">✈️ Bab LDR 3 Tahun</span>
+                            <h2 class="font-display text-xl sm:text-2xl font-bold text-[#3f312d]">Indonesia → Yamagata & Mie Ken</h2>
+                            <p class="text-xs text-[#78635d]">Klik peta/jalur di bawah untuk menerbangkan pesan semangat!</p>
+                        </div>
+
+                        <div id="ldrMapBox" class="rounded-2xl overflow-hidden border border-[#cbe6f5] bg-[#e9f6fd] cursor-pointer">
+                            <svg viewBox="0 0 420 205" class="w-full h-auto block">
+                                <rect width="420" height="205" fill="#e9f6fd" />
+                                <path d="M0 175 Q105 165 210 175 T420 175 L420 205 L0 205 Z" fill="#cde8f7" />
+
+                                <g transform="translate(86, 134)">
+                                    <ellipse cx="0" cy="10" rx="44" ry="22" fill="#86efac" stroke="#22c55e" stroke-width="1.5" />
+                                    <circle cx="4" cy="8" r="6" fill="#f26d7d" />
+                                    <text x="4" y="-18" text-anchor="middle" font-size="11" font-weight="700" fill="#1e3a34">Indo (Sekarang)</text>
+                                </g>
+
+                                <g transform="translate(310, 88)">
+                                    <path d="M-12 -36 Q6 -32 4 -12 Q16 8 -6 34 Q-20 42 -26 26 Q-14 6 -18 -18 Z"
+                                        fill="#fde68a" stroke="#eab308" stroke-width="1.8" />
+                                    <circle cx="-4" cy="-16" r="5.5" fill="#2563eb" />
+                                    <text x="6" y="-14" font-size="10.5" font-weight="700" fill="#1e3a8a">Yamagata (Dia)</text>
+
+                                    <circle cx="-14" cy="14" r="5.5" fill="#e11d48" />
+                                    <text x="-4" y="22" font-size="10.5" font-weight="700" fill="#9f1239">Mie Ken (Aku)</text>
+                                </g>
+
+                                <path d="M92 140 Q200 32 304 72" fill="none" stroke="#f26d7d" stroke-width="2.2" stroke-dasharray="6 5" />
+                                <line x1="306" y1="72" x2="296" y2="102" stroke="#6366f1" stroke-width="2.2" stroke-dasharray="3 3" />
+
+                                <g transform="${ldrAnimated ? "translate(298, 86)" : "translate(185, 74)"}">
+                                    <circle r="13" fill="#ffffff" stroke="#f26d7d" stroke-width="1.5" />
+                                    <text x="0" y="4.5" text-anchor="middle" font-size="13">${ldrAnimated ? "💖" : "✈️"}</text>
+                                </g>
+
+                                <rect x="76" y="168" width="268" height="26" rx="13" fill="#ffffff" stroke="#93c5fd" stroke-width="1.5" />
+                                <text x="210" y="185" text-anchor="middle" font-size="11" font-weight="700" fill="#1e3a8a">
+                                    ${ldrAnimated ? "3 Tahun Menuju Ketemu Lagi ✨" : "LDR 3 Tahun: Yamagata & Mie Ken"}
+                                </text>
+                            </svg>
+                        </div>
+
+                        <p class="text-xs sm:text-sm text-[#4a3934] leading-relaxed text-center bg-[#fffcf7] p-3.5 rounded-2xl border border-[#f3e1d5]">
+                            ${escapeHtml(state.ldrText)}
+                        </p>
+                    </div>
+                `;
+            }
+
+            function bindPage3() {
+                document.getElementById("ldrMapBox").addEventListener("click", () => {
+                    ldrAnimated = !ldrAnimated;
+                    spawnHearts(12, ["✈️", "💖", "🇯🇵", "✨"]);
+                    renderPage();
+                });
+            }
+
+            // Page 4: Classroom First Meeting (Boy MC calls "Putri Maryani")
+            function page4Classroom() {
+                const lines = [
+                    "MC: \"Silakan untuk Putri Maryani!\"",
+                    "MC: \"Putri Maryani, waktunya pidato ya!\" 🎤✨",
+                    "Momen pertama yang bikin deg-degan & berkesan 💖"
+                ];
+                const bubbleText = classSpeechCount === 0
+                    ? "Klik scene ini pas MC nyebut \"Putri Maryani\"!"
+                    : lines[(classSpeechCount - 1) % lines.length];
+
+                return `
+                    <div class="space-y-3">
+                        <div class="text-center">
+                            <span class="text-[11px] font-bold uppercase tracking-wider text-[#d95d6e]">Chapter 1 • Ruang Kelas</span>
+                            <h2 class="font-display text-xl sm:text-2xl font-bold text-[#3f312d]">Pertama Kali Ketemu</h2>
+                            <p class="text-xs text-[#78635d]">Dia jadi MC, aku pidato — klik untuk dengar momennya!</p>
+                        </div>
+
+                        <div id="classSceneBox" class="rounded-2xl overflow-hidden border border-[#ecd5c3] bg-[#fff5e4] cursor-pointer">
+                            <svg viewBox="0 0 420 215" class="w-full h-auto block">
+                                <rect width="420" height="165" fill="#fff4e0" />
+                                <rect y="165" width="420" height="50" fill="#d9a773" />
+                                <rect x="105" y="20" width="210" height="76" rx="6" fill="#2d5a4c" stroke="#8d5b34" stroke-width="5" />
+                                <text x="210" y="54" text-anchor="middle" font-size="12" fill="#e2f3ec" font-weight="600">KELAS & ACARA</text>
+                                <text x="210" y="74" text-anchor="middle" font-size="10" fill="#fde68a">Putri Maryani ✨</text>
+
+                                <rect x="24" y="28" width="54" height="62" rx="5" fill="#bae6fd" stroke="#94a3b8" stroke-width="3" />
+                                <line x1="51" y1="28" x2="51" y2="90" stroke="#94a3b8" stroke-width="2" />
+                                <line x1="24" y1="59" x2="78" y2="59" stroke="#94a3b8" stroke-width="2" />
+
+                                <!-- Boy MC (Black t-shirt & black pants holding mic) -->
+                                <g transform="translate(128, 122)">
+                                    <rect x="-11" y="34" width="9" height="32" rx="4" fill="#18181b" />
+                                    <rect x="2" y="34" width="9" height="32" rx="4" fill="#18181b" />
+                                    <ellipse cx="-7" cy="67" rx="7" ry="3.5" fill="#3f3f46" />
+                                    <ellipse cx="6" cy="67" rx="7" ry="3.5" fill="#3f3f46" />
+                                    <rect x="-14" y="4" width="28" height="32" rx="7" fill="#18181b" />
+                                    <circle cx="0" cy="-10" r="14" fill="#f7d5ba" />
+                                    <path d="M-14 -12 A14 14 0 0 1 14 -12 Q4 -18 -14 -12 Z" fill="#18181b" />
+                                    <circle cx="4" cy="-9" r="1.8" fill="#18181b" />
+                                    <line x1="14" y1="18" x2="25" y2="10" stroke="#f7d5ba" stroke-width="4.5" stroke-linecap="round" />
+                                    <circle cx="28" cy="8" r="5" fill="#475569" />
+                                </g>
+
+                                <!-- Girl (Long white dress & flowing hair giving speech) -->
+                                <g transform="translate(292, 122)">
+                                    <path d="M-13 -14 Q-26 12 -22 38 Q-12 34 -10 10 Z" fill="#3f271d" />
+                                    <path d="M-13 6 L13 6 L22 64 L-22 64 Z" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5" />
+                                    <ellipse cx="-11" cy="66" rx="6" ry="3" fill="#f26d7d" />
+                                    <ellipse cx="11" cy="66" rx="6" ry="3" fill="#f26d7d" />
+                                    <circle cx="0" cy="-11" r="13.5" fill="#fde2cc" />
+                                    <path d="M-14 -12 A14 14 0 0 1 14 -12 Q0 -20 -14 -12 Z" fill="#3f271d" />
+                                    <circle cx="-4" cy="-10" r="1.8" fill="#18181b" />
+                                    <path d="M-3 -4 Q0 0 3 -4" fill="none" stroke="#b45309" stroke-width="1.5" stroke-linecap="round" />
+                                </g>
+
+                                <rect x="44" y="102" width="332" height="24" rx="12" fill="#ffffff" stroke="#f26d7d" stroke-width="1.5" />
+                                <text x="210" y="118" text-anchor="middle" font-size="10.5" font-weight="700" fill="#3f312d">
+                                    ${escapeHtml(bubbleText)}
+                                </text>
+
+                                ${classSpeechCount > 0 ? `<text x="202" y="92" font-size="16">💖</text><text x="228" y="88" font-size="14">✨</text>` : ""}
+                            </svg>
+                        </div>
+
+                        <p class="text-xs sm:text-sm text-[#4a3934] text-center bg-[#fffcf7] p-3 rounded-2xl border border-[#f3e1d5]">
+                            Pertama kali ketemu saat kamu jadi MC menyebut nama Putri Maryani dan aku pidato pakai gaun putih panjang dengan rambut tergerai!
+                        </p>
+                    </div>
+                `;
+            }
+
+            function bindPage4() {
+                document.getElementById("classSceneBox").addEventListener("click", () => {
+                    classSpeechCount += 1;
+                    spawnHearts(10, ["💖", "✨", "🎤"]);
+                    renderPage();
+                });
+            }
+
+            // Page 5: Hanging Out as 4 in a Cafe
+            function page5CafeFour() {
+                return `
+                    <div class="space-y-3">
+                        <div class="text-center">
+                            <span class="text-[11px] font-bold uppercase tracking-wider text-[#a16207]">Chapter 2 • Cafe</span>
+                            <h2 class="font-display text-xl sm:text-2xl font-bold text-[#3f312d]">Main Ber-4 di Cafe</h2>
+                            <p class="text-xs text-[#78635d]">2 cowok & 2 cewek nongkrong seru — klik untuk bersulang & tertawa!</p>
+                        </div>
+
+                        <div id="cafeSceneBox" class="rounded-2xl overflow-hidden border border-[#ebd7c3] bg-[#fdf3e7] cursor-pointer">
+                            <svg viewBox="0 0 420 205" class="w-full h-auto block">
+                                <rect width="420" height="155" fill="#fdf3e7" />
+                                <rect y="155" width="420" height="50" fill="#e6ccb2" />
+                                <line x1="110" y1="0" x2="110" y2="34" stroke="#8d6e63" stroke-width="2" />
+                                <circle cx="110" cy="38" r="8" fill="#fde68a" />
+                                <line x1="310" y1="0" x2="310" y2="34" stroke="#8d6e63" stroke-width="2" />
+                                <circle cx="310" cy="38" r="8" fill="#fde68a" />
+
+                                <g transform="translate(76, ${cafeToast ? 104 : 110})">
+                                    <rect x="-13" y="14" width="26" height="34" rx="7" fill="#4ea8de" />
+                                    <circle cx="0" cy="0" r="13" fill="#f7d5ba" />
+                                    <path d="M-13 -2 A13 13 0 0 1 13 -2 Z" fill="#1e293b" />
+                                </g>
+                                <g transform="translate(156, ${cafeToast ? 104 : 110})">
+                                    <rect x="-13" y="14" width="26" height="34" rx="7" fill="#f26d7d" />
+                                    <circle cx="0" cy="0" r="13" fill="#fde2cc" />
+                                    <path d="M-14 0 A14 14 0 0 1 14 0 Z" fill="#4a2c22" />
+                                </g>
+                                <g transform="translate(264, ${cafeToast ? 104 : 110})">
+                                    <rect x="-13" y="14" width="26" height="34" rx="7" fill="#52b788" />
+                                    <circle cx="0" cy="0" r="13" fill="#f7d5ba" />
+                                    <path d="M-13 -2 A13 13 0 0 1 13 -2 Z" fill="#27272a" />
+                                </g>
+                                <g transform="translate(344, ${cafeToast ? 104 : 110})">
+                                    <rect x="-13" y="14" width="26" height="34" rx="7" fill="#f59e0b" />
+                                    <circle cx="0" cy="0" r="13" fill="#fde2cc" />
+                                    <path d="M-14 0 A14 14 0 0 1 14 0 Z" fill="#3b261d" />
+                                </g>
+
+                                <rect x="100" y="138" width="220" height="12" rx="6" fill="#9c6644" />
+                                <rect x="198" y="150" width="24" height="22" rx="4" fill="#7f4f24" />
+                                <rect x="135" y="124" width="14" height="14" rx="3" fill="#ffffff" stroke="#cbd5e1" />
+                                <rect x="203" y="122" width="14" height="16" rx="3" fill="#fef08a" stroke="#eab308" />
+                                <rect x="270" y="124" width="14" height="14" rx="3" fill="#fbcfe8" stroke="#f472b6" />
+
+                                <text x="210" y="34" text-anchor="middle" font-size="12" font-weight="700" fill="#5c3d2e">
+                                    ${cafeToast ? "Cheers! Ngobrol & ketawa bareng ber-4 ☕😄" : "Klik untuk bersulang & ketawa bareng!"}
+                                </text>
+                            </svg>
+                        </div>
+
+                        <p class="text-xs sm:text-sm text-[#4a3934] text-center bg-[#fffcf7] p-3 rounded-2xl border border-[#f3e1d5]">
+                            Main ber-4 di cafe — obrolan ngalor-ngidul, minuman enak, dan tawa yang bikin suasana makin hangat.
+                        </p>
+                    </div>
+                `;
+            }
+
+            function bindPage5() {
+                document.getElementById("cafeSceneBox").addEventListener("click", () => {
+                    cafeToast = !cafeToast;
+                    spawnHearts(10, ["☕", "😄", "✨", "💖"]);
+                    renderPage();
+                });
+            }
+
+            // Page 6: Eating Together at Geprek Mantul
+            function page6GeprekMantul() {
+                return `
+                    <div class="space-y-3">
+                        <div class="text-center">
+                            <span class="text-[11px] font-bold uppercase tracking-wider text-[#ea580c]">Chapter 3 • Kuliner</span>
+                            <h2 class="font-display text-xl sm:text-2xl font-bold text-[#3f312d]">Main Ber-2 Makan di Geprek Mantul</h2>
+                            <p class="text-xs text-[#78635d]">Klik scene untuk efek "Mantul!" dan piring geprek pedas-gurih!</p>
+                        </div>
+
+                        <div id="geprekSceneBox" class="rounded-2xl overflow-hidden border border-[#f5d0b5] bg-[#fff3e6] cursor-pointer">
+                            <svg viewBox="0 0 420 205" class="w-full h-auto block">
+                                <rect width="420" height="158" fill="#fff3e6" />
+                                <rect y="158" width="420" height="47" fill="#e2c2a3" />
+                                <rect x="115" y="16" width="190" height="32" rx="10" fill="#ef4444" stroke="#b91c1c" stroke-width="2" />
+                                <text x="210" y="37" text-anchor="middle" font-size="13" font-weight="800" fill="#ffffff">GEPREK MANTUL 🍗🔥</text>
+
+                                <g transform="translate(132, ${geprekMantul ? 100 : 106})">
+                                    <rect x="-14" y="14" width="28" height="36" rx="8" fill="#f26d7d" />
+                                    <circle cx="0" cy="0" r="14" fill="#fde2cc" />
+                                    <path d="M-15 0 A15 15 0 0 1 15 0 Z" fill="#4a2c22" />
+                                </g>
+                                <g transform="translate(288, ${geprekMantul ? 100 : 106})">
+                                    <rect x="-14" y="14" width="28" height="36" rx="8" fill="#27272a" />
+                                    <circle cx="0" cy="0" r="14" fill="#f7d5ba" />
+                                    <path d="M-14 -2 A14 14 0 0 1 14 -2 Z" fill="#18181b" />
+                                </g>
+
+                                <rect x="112" y="142" width="196" height="12" rx="6" fill="#8d5524" />
+                                <ellipse cx="185" cy="138" rx="22" ry="6" fill="#ffffff" stroke="#cbd5e1" />
+                                <circle cx="181" cy="134" r="7" fill="#d97706" />
+                                <circle cx="192" cy="135" r="5" fill="#f8fafc" />
+                                <rect x="235" y="122" width="14" height="20" rx="3" fill="#bae6fd" stroke="#38bdf8" />
+
+                                ${geprekMantul ? `
+                                    <rect x="148" y="62" width="124" height="26" rx="13" fill="#fef08a" stroke="#eab308" stroke-width="2" />
+                                    <text x="210" y="79" text-anchor="middle" font-size="12" font-weight="800" fill="#991b1b">MANTUL BANGET! 😋🔥</text>
+                                ` : `
+                                    <text x="210" y="78" text-anchor="middle" font-size="11" font-weight="600" fill="#7c2d12">Klik di sini buat makan bareng!</text>
+                                `}
+                            </svg>
+                        </div>
+
+                        <p class="text-xs sm:text-sm text-[#4a3934] text-center bg-[#fffcf7] p-3 rounded-2xl border border-[#f3e1d5]">
+                            Kencan berdua makan di Geprek Mantul — sederhana, kenyang, dan selalu bikin kangen!
+                        </p>
+                    </div>
+                `;
+            }
+
+            function bindPage6() {
+                document.getElementById("geprekSceneBox").addEventListener("click", () => {
+                    geprekMantul = !geprekMantul;
+                    spawnHearts(10, ["🍗", "😋", "🔥", "💖"]);
+                    renderPage();
+                });
+            }
+
+            // Page 7: Movie, Photo Box & Solaria
+            function page7MoviePhotoboxSolaria() {
+                const infoMap = {
+                    bioskop: "🎬 Nonton film bareng di bioskop sambil berbagi cerita!",
+                    photobox: "📸 Masuk photo box, pose lucu, lalu 'Cekrek!' abadiin momen!",
+                    solaria: "🍽️ Makan enak di Solaria sambil ngobrol panjang!"
+                };
+
+                return `
+                    <div class="space-y-3">
+                        <div class="text-center">
+                            <span class="text-[11px] font-bold uppercase tracking-wider text-[#4ea8de]">Chapter 4 • Date Seru</span>
+                            <h2 class="font-display text-xl sm:text-2xl font-bold text-[#3f312d]">Nonton Film, Photo Box & Solaria</h2>
+                        </div>
+
+                        <div class="flex items-center justify-center gap-1.5">
+                            <button type="button" data-spot="bioskop" class="spot-btn px-3 py-1 rounded-full text-xs font-semibold transition ${dateSpot === "bioskop" ? "bg-[#4ea8de] text-white" : "bg-[#eef8fd] text-[#2b6c8e]"}">🎬 Nonton</button>
+                            <button type="button" data-spot="photobox" class="spot-btn px-3 py-1 rounded-full text-xs font-semibold transition ${dateSpot === "photobox" ? "bg-[#f26d7d] text-white" : "bg-[#fff0f3] text-[#9f1239]"}">📸 Photo Box</button>
+                            <button type="button" data-spot="solaria" class="spot-btn px-3 py-1 rounded-full text-xs font-semibold transition ${dateSpot === "solaria" ? "bg-[#f59e0b] text-white" : "bg-[#fef9c3] text-[#854d0e]"}">🍽️ Solaria</button>
+                        </div>
+
+                        <div id="dateSceneBox" class="rounded-2xl overflow-hidden border border-[#dcebf5] bg-[#f4f9fc] cursor-pointer">
+                            <svg viewBox="0 0 420 195" class="w-full h-auto block">
+                                ${dateSpot === "bioskop" ? `
+                                    <rect width="420" height="195" fill="#1e293b" />
+                                    <rect x="65" y="18" width="290" height="86" rx="8" fill="#38bdf8" stroke="#94a3b8" stroke-width="4" />
+                                    <text x="210" y="66" text-anchor="middle" font-size="15" font-weight="700" fill="#0f172a">NOW PLAYING 🎬✨</text>
+                                    <circle cx="185" cy="142" r="14" fill="#fde2cc" />
+                                    <circle cx="235" cy="142" r="14" fill="#f7d5ba" />
+                                    <rect x="130" y="156" width="160" height="24" rx="8" fill="#dc2626" />
+                                ` : dateSpot === "photobox" ? `
+                                    <rect width="420" height="195" fill="#fff0f5" />
+                                    <rect x="115" y="18" width="190" height="158" rx="14" fill="#fbcfe8" stroke="#ec4899" stroke-width="3" />
+                                    <rect x="135" y="36" width="150" height="92" rx="8" fill="#ffffff" />
+                                    <circle cx="185" cy="84" r="15" fill="#fde2cc" />
+                                    <circle cx="235" cy="84" r="15" fill="#f7d5ba" />
+                                    <text x="210" y="152" text-anchor="middle" font-size="13" font-weight="800" fill="#be185d">CEKREK! 📸💖</text>
+                                    ${dateFlash ? `<rect width="420" height="195" fill="#ffffff" class="flash-anim" />` : ""}
+                                ` : `
+                                    <rect width="420" height="195" fill="#fffbeb" />
+                                    <rect x="95" y="20" width="230" height="30" rx="10" fill="#f59e0b" />
+                                    <text x="210" y="40" text-anchor="middle" font-size="13" font-weight="800" fill="#ffffff">SOLARIA DINING 🍽️✨</text>
+                                    <circle cx="150" cy="105" r="15" fill="#fde2cc" />
+                                    <circle cx="270" cy="105" r="15" fill="#f7d5ba" />
+                                    <rect x="115" y="128" width="190" height="12" rx="6" fill="#b45309" />
+                                    <ellipse cx="185" cy="123" rx="18" ry="5" fill="#ffffff" stroke="#d97706" />
+                                    <ellipse cx="235" cy="123" rx="18" ry="5" fill="#ffffff" stroke="#d97706" />
+                                `}
+                            </svg>
+                        </div>
+
+                        <p class="text-xs sm:text-sm text-[#4a3934] text-center bg-[#fffcf7] p-3 rounded-2xl border border-[#f3e1d5]">
+                            ${infoMap[dateSpot]}
+                        </p>
+                    </div>
+                `;
+            }
+
+            function bindPage7() {
+                document.querySelectorAll(".spot-btn").forEach(btn => {
+                    btn.addEventListener("click", () => {
+                        dateSpot = btn.dataset.spot;
+                        if (dateSpot === "photobox") {
+                            dateFlash = true;
+                            spawnHearts(10, ["📸", "✨", "💖"]);
+                        } else {
+                            dateFlash = false;
+                        }
+                        renderPage();
+                    });
+                });
+                document.getElementById("dateSceneBox").addEventListener("click", () => {
+                    if (dateSpot === "photobox") {
+                        dateFlash = false;
+                        void document.body.offsetWidth;
+                        dateFlash = true;
+                    }
+                    spawnHearts(10, ["🎬", "📸", "🍽️", "💖"]);
+                    renderPage();
+                });
+            }
+
+            // Page 8: Boyolali Cheese Park
+            function page8CheesePark() {
+                return `
+                    <div class="space-y-3">
+                        <div class="text-center">
+                            <span class="text-[11px] font-bold uppercase tracking-wider text-[#16a34a]">Chapter 5 • Boyolali</span>
+                            <h2 class="font-display text-xl sm:text-2xl font-bold text-[#3f312d]">Boyolali Cheese Park</h2>
+                            <p class="text-xs text-[#78635d]">Klik scene untuk foto bareng & efek "Cheese!" di udara sejuk!</p>
+                        </div>
+
+                        <div id="cheeseSceneBox" class="rounded-2xl overflow-hidden border border-[#bbf7d0] bg-[#e0f2fe] cursor-pointer">
+                            <svg viewBox="0 0 420 200" class="w-full h-auto block">
+                                <rect width="420" height="145" fill="#bae6fd" />
+                                <path d="M0 130 Q110 82 225 126 T420 112 L420 155 L0 155 Z" fill="#86efac" />
+                                <rect y="148" width="420" height="52" fill="#4ade80" />
+                                <rect x="115" y="18" width="190" height="30" rx="10" fill="#fde047" stroke="#eab308" stroke-width="2" />
+                                <text x="210" y="38" text-anchor="middle" font-size="11.5" font-weight="800" fill="#713f12">BOYOLALI CHEESE PARK 🧀</text>
+
+                                <g transform="translate(182, 102)">
+                                    <rect x="-13" y="14" width="26" height="34" rx="7" fill="#f26d7d" />
+                                    <circle cx="0" cy="0" r="13.5" fill="#fde2cc" />
+                                    <path d="M-14 0 A14 14 0 0 1 14 0 Z" fill="#4a2c22" />
+                                </g>
+                                <g transform="translate(238, 102)">
+                                    <rect x="-13" y="14" width="26" height="34" rx="7" fill="#38bdf8" />
+                                    <circle cx="0" cy="0" r="13.5" fill="#f7d5ba" />
+                                    <path d="M-13 -2 A13 13 0 0 1 13 -2 Z" fill="#1e293b" />
+                                </g>
+
+                                ${cheeseFlash ? `
+                                    <text x="210" y="76" text-anchor="middle" font-size="14" font-weight="800" fill="#15803d">CHEESE! 📸🧀✨</text>
+                                    <rect width="420" height="200" fill="#ffffff" class="flash-anim" />
+                                ` : `
+                                    <text x="210" y="76" text-anchor="middle" font-size="11" font-weight="600" fill="#166534">Klik untuk jepret & bilang "Cheese!" ✨</text>
+                                `}
+                            </svg>
+                        </div>
+
+                        <p class="text-xs sm:text-sm text-[#4a3934] text-center bg-[#fffcf7] p-3 rounded-2xl border border-[#f3e1d5]">
+                            Main ke Boyolali Cheese Park — angin sejuk, bukit hijau, dan momen foto bareng yang bikin senyum terus!
+                        </p>
+                    </div>
+                `;
+            }
+
+            function bindPage8() {
+                document.getElementById("cheeseSceneBox").addEventListener("click", () => {
+                    cheeseFlash = false;
+                    void document.body.offsetWidth;
+                    cheeseFlash = true;
+                    spawnHearts(12, ["🧀", "📸", "🌿", "💖"]);
+                    renderPage();
+                });
+            }
+
+            // Page 9: Single Chapter 6 — Bunga, Cokelat, Es Krim & Borobudur–Magelang Motor Ride (Pagi / Siang / Malam)
+            function page9BorobudurMagelang() {
+                const todStyle = {
+                    pagi: { sky: "#fed7aa", celestial: "#fb923c", cy: "46", mtn: "#86efac", road: "#475569", stars: false, label: "🌅 Pagi" },
+                    siang: { sky: "#bae6fd", celestial: "#fde047", cy: "34", mtn: "#4ade80", road: "#64748b", stars: false, label: "☀️ Siang" },
+                    malam: { sky: "#1e1b4b", celestial: "#fef9c3", cy: "38", mtn: "#312e81", road: "#1e293b", stars: true, label: "🌙 Malam" }
+                };
+                const t = todStyle[bmTimeOfDay] || todStyle.pagi;
+
+                return `
+                    <div class="space-y-2.5">
+                        <div class="text-center">
+                            <span class="text-[11px] font-bold uppercase tracking-wider text-[#e11d48]">Chapter 6 • Borobudur & Magelang</span>
+                            <h2 class="font-display text-lg sm:text-2xl font-bold text-[#3f312d]">Bunga, Cokelat, Es Krim & Naik Motor</h2>
+                        </div>
+
+                        <div class="flex items-center justify-center gap-1.5">
+                            <button type="button" data-tod="pagi" class="tod-btn px-3 py-1 rounded-full text-xs font-semibold transition ${bmTimeOfDay === "pagi" ? "bg-[#fb923c] text-white" : "bg-[#fff3e6] text-[#7c2d12]"}">🌅 Pagi</button>
+                            <button type="button" data-tod="siang" class="tod-btn px-3 py-1 rounded-full text-xs font-semibold transition ${bmTimeOfDay === "siang" ? "bg-[#0284c7] text-white" : "bg-[#e0f2fe] text-[#075985]"}">☀️ Siang</button>
+                            <button type="button" data-tod="malam" class="tod-btn px-3 py-1 rounded-full text-xs font-semibold transition ${bmTimeOfDay === "malam" ? "bg-[#312e81] text-white" : "bg-[#ede9fe] text-[#3730a3]"}">🌙 Malam</button>
+                        </div>
+
+                        <div class="grid grid-cols-3 gap-1.5">
+                            <button id="btnBunga" type="button" class="py-1.5 px-2 rounded-xl bg-rose-50 hover:bg-rose-100 border border-rose-200 text-xs font-semibold text-rose-700 active:scale-95 transition">💐 Bunga</button>
+                            <button id="btnCokelat" type="button" class="py-1.5 px-2 rounded-xl bg-amber-50 hover:bg-amber-100 border border-amber-200 text-xs font-semibold text-amber-900 active:scale-95 transition">🍫 Cokelat</button>
+                            <button id="btnEsKrim" type="button" class="py-1.5 px-2 rounded-xl bg-sky-50 hover:bg-sky-100 border border-sky-200 text-xs font-semibold text-sky-800 active:scale-95 transition">🍨 Es Krim</button>
+                        </div>
+
+                        <div class="rounded-2xl overflow-hidden border border-[#e2d4c8]">
+                            <svg viewBox="0 0 420 205" class="w-full h-auto block">
+                                <rect width="420" height="155" fill="${t.sky}" />
+                                <circle cx="356" cy="${t.cy}" r="18" fill="${t.celestial}" />
+                                ${t.stars ? `
+                                    <circle cx="55" cy="28" r="1.8" fill="#ffffff" />
+                                    <circle cx="135" cy="20" r="1.5" fill="#fef08a" />
+                                    <circle cx="220" cy="32" r="2" fill="#ffffff" />
+                                    <circle cx="290" cy="24" r="1.4" fill="#ffffff" />
+                                ` : ""}
+
+                                <path d="M-10 135 L75 68 L155 124 L245 62 L335 124 L430 74 L430 155 L-10 155 Z" fill="${t.mtn}" opacity="0.85" />
+
+                                <g transform="translate(96, 134)">
+                                    <rect x="-46" y="10" width="92" height="9" rx="2" fill="#78716c" />
+                                    <rect x="-34" y="2" width="68" height="8" rx="2" fill="#857f7a" />
+                                    <rect x="-22" y="-5" width="44" height="7" rx="2" fill="#78716c" />
+                                    <path d="M-8 -5 Q0 -23 8 -5 Z" fill="#57534e" />
+                                    <text x="0" y="-26" text-anchor="middle" font-size="9" font-weight="700" fill="${bmTimeOfDay === "malam" ? "#fde68a" : "#3f312d"}">Borobudur</text>
+                                </g>
+
+                                <g transform="translate(314, 126)">
+                                    <rect x="-34" y="10" width="14" height="17" rx="2" fill="#475569" />
+                                    <rect x="-17" y="2" width="16" height="25" rx="2" fill="#334155" />
+                                    <rect x="2" y="8" width="14" height="19" rx="2" fill="#475569" />
+                                    <rect x="19" y="5" width="16" height="22" rx="2" fill="#334155" />
+                                    <text x="0" y="-6" text-anchor="middle" font-size="9" font-weight="700" fill="${bmTimeOfDay === "malam" ? "#fde68a" : "#3f312d"}">Magelang</text>
+                                </g>
+
+                                <rect y="152" width="420" height="53" fill="${t.road}" />
+                                <line x1="0" y1="178" x2="420" y2="178" stroke="#fef08a" stroke-width="2" stroke-dasharray="12 10" />
+
+                                <g id="bmBikeClick" transform="translate(${195 + bmBikeOffset}, 144)" class="cursor-pointer">
+                                    <circle cx="-11" cy="-16" r="8.5" fill="#fde2cc" />
+                                    <rect x="-18" y="-8" width="14" height="18" rx="4" fill="#f26d7d" />
+                                    <circle cx="7" cy="-18" r="9" fill="#f7d5ba" />
+                                    <path d="M-2 -20 A9.5 9.5 0 0 1 16 -20 Z" fill="#38bdf8" />
+                                    <rect x="0" y="-9" width="16" height="19" rx="4" fill="#18181b" />
+                                    <rect x="-22" y="9" width="46" height="8" rx="4" fill="#f43f5e" />
+                                    <circle cx="-14" cy="20" r="8" fill="#1e293b" stroke="#cbd5e1" stroke-width="2" />
+                                    <circle cx="16" cy="20" r="8" fill="#1e293b" stroke="#cbd5e1" stroke-width="2" />
+                                </g>
+
+                                <rect x="65" y="180" width="290" height="20" rx="10" fill="#ffffff" opacity="0.92" />
+                                <text x="210" y="193" text-anchor="middle" font-size="9.5" font-weight="700" fill="#3f312d">
+                                    ${escapeHtml(t.label)} • ${escapeHtml(bmTreatLabel)}
+                                </text>
+                            </svg>
+                        </div>
+
+                        <p class="text-xs text-[#4a3934] text-center bg-[#fffcf7] p-2.5 rounded-2xl border border-[#f3e1d5]">
+                            Kamu beliin bunga, cokelat, dan es krim, lalu ngajakin jalan naik motor keliling Borobudur & Kota Magelang!
+                        </p>
+                    </div>
+                `;
+            }
+
+            function bindPage9() {
+                document.querySelectorAll(".tod-btn").forEach(btn => {
+                    btn.addEventListener("click", () => {
+                        bmTimeOfDay = btn.dataset.tod;
+                        renderPage();
+                    });
+                });
+                document.getElementById("btnBunga").addEventListener("click", () => {
+                    bmTreatLabel = "Dibelikan bunga cantik! 💐";
+                    spawnHearts(10, ["💐", "🌸", "💖"]);
+                    renderPage();
+                });
+                document.getElementById("btnCokelat").addEventListener("click", () => {
+                    bmTreatLabel = "Cokelat manis buat kamu! 🍫";
+                    spawnHearts(10, ["🍫", "✨", "💖"]);
+                    renderPage();
+                });
+                document.getElementById("btnEsKrim").addEventListener("click", () => {
+                    bmTreatLabel = "Es krim segar pas keliling! 🍨";
+                    spawnHearts(10, ["🍨", "❄️", "✨"]);
+                    renderPage();
+                });
+                document.getElementById("bmBikeClick").addEventListener("click", () => {
+                    bmBikeOffset = bmBikeOffset >= 55 ? -55 : bmBikeOffset + 28;
+                    bmTreatLabel = "Keliling Borobudur & Magelang! 🛵";
+                    spawnHearts(10, ["🛵", "⛰️", "✨"]);
+                    renderPage();
+                });
+            }
+
+            // Page 10: 6 Polaroid Gallery (Before Closing)
+            function page10PolaroidsSix() {
+                const cardsHtml = state.polaroids.map((item, idx) => {
+                    const flippedClass = flippedCards[idx] ? "is-flipped" : "";
+                    return `
+                        <div class="flip-scene">
+                            <div class="flip-inner ${flippedClass}" data-polaroid-idx="${idx}">
+                                <div class="flip-face bg-white p-2 shadow-md border border-[#eed7c6] flex flex-col justify-between">
+                                    <div class="w-full aspect-square rounded-lg overflow-hidden bg-[#fff4e8]">
+                                        <img src="${item.img}" alt="Polaroid ${idx + 1}"
+                                            onerror="this.src='https://placehold.co/320x320/ffe8d6/3f312d?text=Foto+${idx + 1}'"
+                                            class="w-full h-full object-cover">
+                                    </div>
+                                    <p class="text-[10px] font-semibold text-[#6d554e] text-center pt-1">
+                                        Foto ${idx + 1} • Balik ↻
+                                    </p>
+                                </div>
+                                <div class="flip-face flip-back bg-gradient-to-br from-[#fff0e5] to-[#e6f5fc] p-2.5 shadow-md border border-[#f2c9b0] flex flex-col items-center justify-center text-center">
+                                    <span class="text-base mb-1">🤍</span>
+                                    <p class="text-[11px] font-semibold text-[#3f312d] leading-snug">${escapeHtml(item.caption)}</p>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                }).join("");
+
+                return `
+                    <div class="space-y-3">
+                        <div class="text-center">
+                            <span class="text-[11px] font-bold uppercase tracking-wider text-[#d95d6e]">📸 Galeri 6 Polaroid</span>
+                            <h2 class="font-display text-xl sm:text-2xl font-bold text-[#3f312d]">Kenangan Manis Kita</h2>
+                            <p class="text-xs text-[#78635d]">Klik tiap bingkai untuk membaliknya (ganti 6 foto & caption di Edit Kartu).</p>
+                        </div>
+                        <div class="grid grid-cols-2 sm:grid-cols-3 gap-3">
+                            ${cardsHtml}
+                        </div>
+                    </div>
+                `;
+            }
+
+            function bindPage10() {
+                document.querySelectorAll(".flip-inner").forEach(card => {
+                    card.addEventListener("click", () => {
+                        const i = Number(card.dataset.polaroidIdx);
+                        flippedCards[i] = !flippedCards[i];
+                        renderPage();
+                    });
+                });
+            }
+
+            // Page 11: Birthday Cake, Hope Balloons & Special Coupons
+            function page11CakeBalloonsCoupons() {
+                const balloonTexts = [
+                    "Senyummu selalu bikin aku bahagia 😊",
+                    "Terima kasih sudah selalu sabar 🤍",
+                    "Semoga semua rencanamu lancar 🌟",
+                    "Aku sayang kamu banget 💖"
+                ];
+
+                const balloonsHtml = balloonTexts.map((txt, idx) => {
+                    const isPopped = poppedBalloons[idx];
+                    const colors = ["#f26d7d", "#4ea8de", "#f59e0b", "#10b981"];
+                    if (isPopped) {
+                        return `
+                            <div class="rounded-xl bg-[#fffcf7] border border-dashed border-[#e2c7b5] p-2 text-center flex items-center justify-center min-h-[56px]">
+                                <span class="text-[11px] font-semibold text-[#4a3934] leading-snug">${escapeHtml(txt)}</span>
+                            </div>
+                        `;
+                    }
+                    return `
+                        <button type="button" data-balloon-idx="${idx}"
+                            class="balloon-btn balloon-float rounded-xl bg-white/80 hover:bg-white border border-[#f2d8c6] p-2 flex flex-col items-center justify-center min-h-[56px] active:scale-90 transition">
+                            <span class="w-6 h-7 rounded-full inline-block shadow-xs" style="background:${colors[idx]}"></span>
+                            <span class="text-[10px] font-semibold text-[#78635d] mt-1">Pecahin!</span>
+                        </button>
+                    `;
+                }).join("");
+
+                const coupons = [
+                    "Kupon Peluk Sepuasnya 🤗",
+                    "Kupon Cium Sepuasnya 😘",
+                    "Kupon Traktir Kopi ☕"
+                ];
+
+                const couponsHtml = coupons.map((label, idx) => {
+                    const claimed = claimedCoupons[idx];
+                    return `
+                        <button type="button" data-coupon-idx="${idx}"
+                            class="coupon-btn relative rounded-xl p-2.5 border text-left transition active:scale-95 ${claimed
+                                ? "bg-emerald-50 border-emerald-300 text-emerald-900"
+                                : "bg-[#fff8f2] hover:bg-[#ffefe2] border-[#f2c8aa] text-[#3f312d]"}">
+                            <div class="text-xs font-bold">${escapeHtml(label)}</div>
+                            <div class="text-[10px] mt-0.5 ${claimed ? "text-emerald-700 font-extrabold" : "text-[#846e68]"}">
+                                ${claimed ? "✓ DIKLAIM!" : "Klik untuk klaim"}
+                            </div>
+                        </button>
+                    `;
+                }).join("");
+
+                return `
+                    <div class="space-y-3.5">
+                        <div class="bg-[#fffaf4] rounded-2xl p-3 border border-[#f2d8c6] flex flex-col sm:flex-row items-center justify-between gap-3">
+                            <svg viewBox="0 0 180 110" class="w-36 h-24 shrink-0">
+                                <ellipse cx="90" cy="96" rx="66" ry="8" fill="#ebd5c5" />
+                                <rect x="34" y="54" width="112" height="40" rx="10" fill="#ffd6e0" stroke="#f26d7d" stroke-width="2" />
+                                <path d="M34 62 Q48 72 62 62 Q76 72 90 62 Q104 72 118 62 Q132 72 146 62 L146 54 L34 54 Z" fill="#fff0f5" />
+                                <rect x="85" y="30" width="10" height="24" rx="3" fill="#fde047" />
+                                ${candleLit ? `
+                                    <path d="M90 12 Q98 22 90 29 Q82 22 90 12 Z" fill="#f97316" />
+                                    <circle cx="90" cy="23" r="3" fill="#fef08a" />
+                                ` : `
+                                    <path d="M90 26 Q84 18 93 11" fill="none" stroke="#94a3b8" stroke-width="2" stroke-linecap="round" />
+                                `}
+                            </svg>
+
+                            <div class="text-center sm:text-left flex-1">
+                                <h3 class="font-display text-base sm:text-lg font-bold text-[#3f312d]">
+                                    ${wishGranted ? "Wish Granted! 🎉✨" : "Make a Wish & Tiup Lilin"}
+                                </h3>
+                                <p class="text-xs text-[#78635d] mb-2">
+                                    ${wishGranted ? "Semoga semua harapanmu terkabul!" : "Tekan tombol di bawah untuk meniup lilin ulang tahun."}
+                                </p>
+                                <button id="blowCandleBtn" type="button"
+                                    class="px-4 py-1.5 rounded-xl bg-[#f26d7d] hover:bg-[#e35b6c] text-white text-xs font-semibold shadow-xs active:scale-95 transition">
+                                    ${candleLit ? "🌬️ Tiup Lilin" : "🕯️ Nyalakan Lagi"}
+                                </button>
+                            </div>
+                        </div>
+
+                        <div>
+                            <p class="text-xs font-bold text-[#5b4640] mb-1.5">🎈 Balon Harapan</p>
+                            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                                ${balloonsHtml}
+                            </div>
+                        </div>
+
+                        <div>
+                            <p class="text-xs font-bold text-[#5b4640] mb-1.5">🎟️ Kupon Spesial</p>
+                            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                                ${couponsHtml}
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }
+
+            function bindPage11() {
+                document.getElementById("blowCandleBtn").addEventListener("click", () => {
+                    if (candleLit) {
+                        candleLit = false;
+                        wishGranted = true;
+                        spawnHearts(24, ["🎉", "✨", "🎂", "💖", "🌟"]);
+                    } else {
+                        candleLit = true;
+                        wishGranted = false;
+                    }
+                    renderPage();
+                });
+
+                document.querySelectorAll(".balloon-btn").forEach(btn => {
+                    btn.addEventListener("click", () => {
+                        const idx = Number(btn.dataset.balloonIdx);
+                        poppedBalloons[idx] = true;
+                        spawnHearts(8, ["🎈", "💖", "✨"]);
+                        renderPage();
+                    });
+                });
+
+                document.querySelectorAll(".coupon-btn").forEach(btn => {
+                    btn.addEventListener("click", () => {
+                        const idx = Number(btn.dataset.couponIdx);
+                        claimedCoupons[idx] = !claimedCoupons[idx];
+                        if (claimedCoupons[idx]) spawnHearts(10, ["🎟️", "💖", "✨"]);
+                        renderPage();
+                    });
+                });
+            }
+
+            // Page 12: Final Ending — Holding Hands Beneath Sakura & Mount Fuji with Fireworks
+            function page12SakuraFujiFinale() {
+                const extraBurst = finaleFireworksCount % 2 === 0;
+                return `
+                    <div class="space-y-3">
+                        <div class="text-center">
+                            <span class="text-[11px] font-bold uppercase tracking-wider text-[#e11d48]">🎆 Penutup Spesial • Sakura & Gunung Fuji</span>
+                            <h2 class="font-display text-xl sm:text-2xl font-bold text-[#3f312d]">Bergandengan Tangan Menuju Masa Depan</h2>
+                            <p class="text-xs text-[#78635d]">Klik adegan di bawah untuk menyalakan kembang api & kelopak sakura!</p>
+                        </div>
+
+                        <div id="finaleSceneBox" class="rounded-2xl overflow-hidden border border-[#f5c2d1] bg-[#1e1b4b] cursor-pointer">
+                            <svg viewBox="0 0 420 215" class="w-full h-auto block">
+                                <defs>
+                                    <linearGradient id="fujiNightSky" x1="0" y1="0" x2="0" y2="1">
+                                        <stop offset="0%" stop-color="#1e1b4b" />
+                                        <stop offset="65%" stop-color="#4c1d95" />
+                                        <stop offset="100%" stop-color="#fbcfe8" />
+                                    </linearGradient>
+                                </defs>
+                                <rect width="420" height="162" fill="url(#fujiNightSky)" />
+
+                                <circle cx="42" cy="26" r="1.8" fill="#ffffff" />
+                                <circle cx="115" cy="18" r="2.2" fill="#fef08a" />
+                                <circle cx="310" cy="22" r="1.8" fill="#ffffff" />
+                                <circle cx="382" cy="34" r="2" fill="#fde68a" />
+
+                                <g class="firework-burst" transform="translate(92, 54)">
+                                    <line x1="0" y1="-18" x2="0" y2="18" stroke="#fde047" stroke-width="2.2" stroke-linecap="round" />
+                                    <line x1="-18" y1="0" x2="18" y2="0" stroke="#fde047" stroke-width="2.2" stroke-linecap="round" />
+                                    <line x1="-13" y1="-13" x2="13" y2="13" stroke="#fb7185" stroke-width="2.2" stroke-linecap="round" />
+                                    <line x1="13" y1="-13" x2="-13" y2="13" stroke="#38bdf8" stroke-width="2.2" stroke-linecap="round" />
+                                    <circle cx="0" cy="0" r="4" fill="#ffffff" />
+                                </g>
+
+                                <g class="firework-burst" transform="translate(328, 48)">
+                                    <line x1="0" y1="-20" x2="0" y2="20" stroke="#f472b6" stroke-width="2.2" stroke-linecap="round" />
+                                    <line x1="-20" y1="0" x2="20" y2="0" stroke="#f472b6" stroke-width="2.2" stroke-linecap="round" />
+                                    <line x1="-14" y1="-14" x2="14" y2="14" stroke="#fde047" stroke-width="2.2" stroke-linecap="round" />
+                                    <line x1="14" y1="-14" x2="-14" y2="14" stroke="#a7f3d0" stroke-width="2.2" stroke-linecap="round" />
+                                    <circle cx="0" cy="0" r="4" fill="#fef08a" />
+                                </g>
+
+                                ${extraBurst ? `
+                                    <g class="firework-burst" transform="translate(210, 34)">
+                                        <line x1="0" y1="-16" x2="0" y2="16" stroke="#38bdf8" stroke-width="2.2" stroke-linecap="round" />
+                                        <line x1="-16" y1="0" x2="16" y2="0" stroke="#38bdf8" stroke-width="2.2" stroke-linecap="round" />
+                                        <line x1="-11" y1="-11" x2="11" y2="11" stroke="#fde047" stroke-width="2.2" stroke-linecap="round" />
+                                        <line x1="11" y1="-11" x2="-11" y2="11" stroke="#fb7185" stroke-width="2.2" stroke-linecap="round" />
+                                        <circle cx="0" cy="0" r="3.5" fill="#ffffff" />
+                                    </g>
+                                ` : ""}
+
+                                <path d="M95 162 L210 66 L325 162 Z" fill="#6d597a" />
+                                <path d="M172 97 L210 66 L248 97 Q232 104 218 96 Q205 106 172 97 Z" fill="#ffffff" />
+
+                                <rect y="158" width="420" height="57" fill="#fbcfe8" />
+                                <rect y="168" width="420" height="47" fill="#f9a8d4" opacity="0.55" />
+
+                                <g transform="translate(46, 158)">
+                                    <rect x="-5" y="-56" width="10" height="56" rx="3" fill="#5c3a2e" />
+                                    <circle cx="0" cy="-68" r="28" fill="#f9a8d4" />
+                                    <circle cx="-20" cy="-56" r="20" fill="#fbcfe8" />
+                                    <circle cx="20" cy="-56" r="20" fill="#f472b6" />
+                                </g>
+                                <g transform="translate(374, 158)">
+                                    <rect x="-5" y="-56" width="10" height="56" rx="3" fill="#5c3a2e" />
+                                    <circle cx="0" cy="-68" r="28" fill="#f9a8d4" />
+                                    <circle cx="-20" cy="-56" r="20" fill="#f472b6" />
+                                    <circle cx="20" cy="-56" r="20" fill="#fbcfe8" />
+                                </g>
+
+                                <circle cx="82" cy="105" r="3" fill="#fbcfe8" />
+                                <circle cx="145" cy="126" r="2.8" fill="#f9a8d4" />
+                                <circle cx="276" cy="118" r="3" fill="#fbcfe8" />
+                                <circle cx="342" cy="102" r="2.8" fill="#f9a8d4" />
+
+                                <!-- Two People Holding Hands Beneath Sakura & Mount Fuji -->
+                                <g class="couple-sway" transform="translate(210, 158)">
+                                    <!-- Girl (Left) -->
+                                    <g transform="translate(-22, 0)">
+                                        <path d="M-12 -52 L12 -52 L19 0 L-19 0 Z" fill="#ffffff" stroke="#f472b6" stroke-width="1.2" />
+                                        <circle cx="0" cy="-64" r="12.5" fill="#fde2cc" />
+                                        <path d="M-13 -65 A13 13 0 0 1 13 -65 Z" fill="#4a2c22" />
+                                        <line x1="-10" y1="0" x2="-10" y2="12" stroke="#fde2cc" stroke-width="4" stroke-linecap="round" />
+                                        <line x1="10" y1="0" x2="10" y2="12" stroke="#fde2cc" stroke-width="4" stroke-linecap="round" />
+                                    </g>
+
+                                    <!-- Boy (Right) -->
+                                    <g transform="translate(22, 0)">
+                                        <rect x="-11" y="-22" width="8" height="22" rx="3" fill="#1e293b" />
+                                        <rect x="3" y="-22" width="8" height="22" rx="3" fill="#1e293b" />
+                                        <rect x="-13" y="-54" width="26" height="33" rx="7" fill="#3b82f6" />
+                                        <circle cx="0" cy="-66" r="13" fill="#f7d5ba" />
+                                        <path d="M-13 -68 A13 13 0 0 1 13 -68 Z" fill="#18181b" />
+                                        <line x1="-9" y1="0" x2="-9" y2="12" stroke="#1e293b" stroke-width="4.5" stroke-linecap="round" />
+                                        <line x1="9" y1="0" x2="9" y2="12" stroke="#1e293b" stroke-width="4.5" stroke-linecap="round" />
+                                    </g>
+
+                                    <!-- Joined Hands -->
+                                    <line x1="-10" y1="-34" x2="10" y2="-34" stroke="#fde2cc" stroke-width="4.5" stroke-linecap="round" />
+                                    <circle cx="0" cy="-34" r="3.5" fill="#f472b6" />
+                                    <text x="0" y="-86" text-anchor="middle" font-size="14">💖</text>
+                                </g>
+                            </svg>
+                        </div>
+
+                        <div class="bg-[#fff8fb] rounded-2xl p-3.5 border border-[#f7cde0] text-center">
+                            <p class="text-xs sm:text-sm text-[#4a313c] font-medium leading-relaxed">
+                                "${escapeHtml(state.endingWords)}"
+                            </p>
+                        </div>
+                    </div>
+                `;
+            }
+
+            function bindPage12() {
+                document.getElementById("finaleSceneBox").addEventListener("click", () => {
+                    finaleFireworksCount += 1;
+                    spawnHearts(22, ["🎆", "🌸", "💖", "✨", "🗻"]);
+                    renderPage();
+                });
+            }
+
+            // Music Player
+            const bgAudio = document.getElementById("bgAudio");
+            const toggleMusicBtn = document.getElementById("toggleMusicBtn");
+            const musicBtnIcon = document.getElementById("musicBtnIcon");
+            const vinylDisc = document.getElementById("vinylDisc");
+            const musicStatusText = document.getElementById("musicStatusText");
+            const musicExternalLink = document.getElementById("musicExternalLink");
+
+            function syncMusicLink() {
+                musicExternalLink.href = state.musicLink || "https://open.spotify.com/search/until%20i%20found%20you%20stephen%20sanchez";
+            }
+
+            toggleMusicBtn.addEventListener("click", async () => {
+                if (bgAudio.src) {
+                    if (bgAudio.paused) {
+                        try {
+                            await bgAudio.play();
+                            musicBtnIcon.textContent = "❚❚";
+                            vinylDisc.classList.add("spin-vinyl");
+                            musicStatusText.textContent = "Sedang diputar";
+                        } catch (e) {
+                            musicStatusText.textContent = "Klik sekali lagi";
+                        }
+                    } else {
+                        bgAudio.pause();
+                        musicBtnIcon.textContent = "▶";
+                        vinylDisc.classList.remove("spin-vinyl");
+                        musicStatusText.textContent = "Dijeda";
+                    }
+                } else {
+                    musicStatusText.textContent = "Upload MP3 di Edit Kartu";
+                    if (state.musicLink) {
+                        window.open(state.musicLink, "_blank", "noopener,noreferrer");
+                    }
+                }
+            });
+
+            bgAudio.addEventListener("play", () => {
+                musicBtnIcon.textContent = "❚❚";
+                vinylDisc.classList.add("spin-vinyl");
+                musicStatusText.textContent = "Sedang diputar";
+            });
+
+            bgAudio.addEventListener("pause", () => {
+                musicBtnIcon.textContent = "▶";
+                vinylDisc.classList.remove("spin-vinyl");
+                if (bgAudio.src) musicStatusText.textContent = "Dijeda";
+            });
+
+            // Edit Modal
+            const editModal = document.getElementById("editModal");
+            const polaroidEditList = document.getElementById("polaroidEditList");
+            let tempPolaroids = [];
+
+            function buildPolaroidEditor() {
+                tempPolaroids = JSON.parse(JSON.stringify(state.polaroids));
+                polaroidEditList.innerHTML = "";
+
+                tempPolaroids.forEach((p, idx) => {
+                    const row = document.createElement("div");
+                    row.className = "p-2.5 rounded-xl bg-slate-50 border border-slate-200 space-y-1.5";
+                    row.innerHTML = `
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs font-bold text-slate-600">Polaroid ${idx + 1}</span>
+                            <input type="file" accept="image/*" data-p-file="${idx}" class="text-[11px] text-slate-600 max-w-[180px]">
+                        </div>
+                        <input type="text" data-p-cap="${idx}" value="${escapeAttr(p.caption)}" placeholder="Caption kenangan..."
+                            class="w-full px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white text-xs">
+                    `;
+                    polaroidEditList.appendChild(row);
+                });
+
+                polaroidEditList.querySelectorAll("input[type='file']").forEach(fileInput => {
+                    fileInput.addEventListener("change", (e) => {
+                        const idx = Number(e.target.dataset.pFile);
+                        const file = e.target.files && e.target.files[0];
+                        if (!file) return;
+                        const reader = new FileReader();
+                        reader.onload = () => {
+                            if (typeof reader.result === "string") {
+                                tempPolaroids[idx].img = reader.result;
+                            }
+                        };
+                        reader.readAsDataURL(file);
+                    });
+                });
+
+                polaroidEditList.querySelectorAll("input[type='text']").forEach(capInput => {
+                    capInput.addEventListener("input", (e) => {
+                        const idx = Number(e.target.dataset.pCap);
+                        tempPolaroids[idx].caption = e.target.value;
+                    });
+                });
+            }
+
+            document.getElementById("openEditModalBtn").addEventListener("click", () => {
+                document.getElementById("inputTitle").value = state.title;
+                document.getElementById("inputMessage").value = state.message;
+                document.getElementById("inputEncouragement").value = state.encouragement;
+                document.getElementById("inputSecret").value = state.secret;
+                document.getElementById("inputEndingWords").value = state.endingWords || defaultState.endingWords;
+                document.getElementById("inputMusicLink").value = state.musicLink || "";
+                buildPolaroidEditor();
+                editModal.classList.remove("hidden");
+                editModal.classList.add("flex");
+            });
+
+            function closeEditModal() {
+                editModal.classList.add("hidden");
+                editModal.classList.remove("flex");
+            }
+
+            document.getElementById("closeEditModalBtn").addEventListener("click", closeEditModal);
+
+            document.getElementById("inputAudioFile").addEventListener("change", (e) => {
+                const file = e.target.files && e.target.files[0];
+                if (!file) return;
+                const objectUrl = URL.createObjectURL(file);
+                bgAudio.src = objectUrl;
+                musicStatusText.textContent = file.name.slice(0, 18);
+                bgAudio.play().catch(() => {});
+            });
+
+            document.getElementById("saveEditModalBtn").addEventListener("click", () => {
+                state.title = document.getElementById("inputTitle").value.trim() || defaultState.title;
+                state.message = document.getElementById("inputMessage").value.trim() || defaultState.message;
+                state.encouragement = document.getElementById("inputEncouragement").value.trim() || defaultState.encouragement;
+                state.secret = document.getElementById("inputSecret").value.trim() || defaultState.secret;
+                state.endingWords = document.getElementById("inputEndingWords").value.trim() || defaultState.endingWords;
+                state.musicLink = document.getElementById("inputMusicLink").value.trim();
+                state.polaroids = tempPolaroids;
+
+                persistState();
+                syncMusicLink();
+                closeEditModal();
+                renderPage();
+                spawnHearts(12, ["✨", "💖", "🎉"]);
+            });
+
+            document.getElementById("resetDefaultBtn").addEventListener("click", () => {
+                state = cloneDefault();
+                flippedCards = [false, false, false, false, false, false];
+                persistState();
+                syncMusicLink();
+                closeEditModal();
+                renderPage();
+            });
+
+            function escapeHtml(str) {
+                return String(str || "")
+                    .replace(/&/g, "&amp;")
+                    .replace(/</g, "&lt;")
+                    .replace(/>/g, "&gt;")
+                    .replace(/"/g, "&quot;");
+            }
+
+            function escapeAttr(str) {
+                return String(str || "")
+                    .replace(/&/g, "&amp;")
+                    .replace(/"/g, "&quot;")
+                    .replace(/</g, "&lt;")
+                    .replace(/>/g, "&gt;");
+            }
+
+            document.getElementById("prevPageBtn").addEventListener("click", () => goToPage(currentPage - 1));
+            document.getElementById("nextPageBtn").addEventListener("click", () => goToPage(currentPage + 1));
+            document.getElementById("heartRainBtn").addEventListener("click", () => spawnHearts(20, ["💖", "💕", "✨", "🌸"]));
+
+            syncMusicLink();
+            goToPage(0);
+        })();
+    </script>
+</body>
+</html>
